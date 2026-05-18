@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .settings-wrapper { max-width: 500px; margin: 60px auto; }
+    .settings-card { background-color: #1e293b; border-radius: 24px; padding: 40px; border: 1px solid rgba(255,255,255,0.02); }
+    .settings-title { font-size: 26px; font-weight: bold; color: white; margin-bottom: 6px; }
+    .settings-subtitle { font-size: 14px; color: #64748b; margin-bottom: 30px; }
+    .form-item { margin-bottom: 25px; }
+    .label-set { display: block; font-size: 14px; color: #94a3b8; font-weight: 600; margin-bottom: 10px; }
+    .input-set { width: 100%; padding: 14px; background-color: #0b0f19; border: 1px solid #334155; border-radius: 14px; color: white; font-size: 16px; box-sizing: border-box; }
+    .flex-buttons { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+    .btn-save-set { background-color: #0ea5e9; color: white; padding: 14px; border: none; border-radius: 25px; font-size: 16px; font-weight: bold; cursor: pointer; text-align: center; }
+    .btn-link-gray { background-color: #334155; color: #cbd5e1; padding: 14px; border-radius: 25px; font-size: 16px; text-decoration: none; text-align: center; font-weight: bold; }
+    .btn-link-danger { background-color: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2); padding: 14px; border-radius: 25px; font-size: 16px; text-decoration: none; text-align: center; font-weight: bold; }
+    .ok-txt { color: #10b981; font-weight: bold; text-align: center; margin-bottom: 20px; }
+</style>
+
+<div class="settings-wrapper">
+    <div class="settings-card">
+        <div class="settings-title">帳號密碼修改</div>
+        <div class="settings-subtitle">修改您在 PWA Chatter 2.0 系統中的通行密碼。</div>
+        
+        {% if success %}<div class="ok-txt">✨ {{ success }}</div>{% endif %}
+        
+        <form method="POST">
+            <div class="form-item">
+                <label class="label-set">輸入全新變更密碼</label>
+                <input type="password" class="input-set" name="new_password" placeholder="請輸入您的新密碼" required>
+            </div>
+            
+            <div class="flex-buttons">
+                <button type="submit" class="btn-save-set">儲存並確認修改</button>
+                <a href="{{ url_for('board') }}" class="btn-link-gray">回到留言板動態牆</a>
+                <a href="{{ url_for('logout') }}" class="btn-link-danger">安全登出此帳號</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

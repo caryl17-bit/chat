@@ -1,0 +1,385 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    /* 頂部功能列 */
+    .navbar-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+    }
+    .main-logo {
+        font-size: 38px;
+        font-weight: 800;
+        color: #38bdf8;
+        letter-spacing: -0.5px;
+    }
+    .logo-sub {
+        font-size: 14px;
+        color: #64748b;
+        margin-top: 4px;
+    }
+    .profile-area {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .user-tag {
+        font-weight: 600;
+        color: #cbd5e1;
+        font-size: 15px;
+    }
+    .avatar-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background-color: #1e293b;
+        border: 1px solid #334155;
+    }
+    .action-btn {
+        background-color: #1e293b;
+        color: #94a3b8;
+        border: 1px solid #334155;
+        padding: 8px 16px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: bold;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .action-btn:hover {
+        background-color: #334155;
+        color: white;
+    }
+
+    /* 左右雙欄配置 */
+    .workspace-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.25fr;
+        gap: 35px;
+        align-items: start;
+    }
+    @media (max-width: 768px) {
+        .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 科技感大圓角卡片面板 */
+    .glass-panel {
+        background-color: rgba(30, 41, 59, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        border-radius: 24px;
+        padding: 35px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+    .panel-heading {
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0 0 8px 0;
+        color: white;
+    }
+    .panel-subtitle {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 30px;
+    }
+
+    /* 表單輸入項 */
+    .form-label {
+        font-size: 14px;
+        color: #94a3b8;
+        font-weight: 600;
+        margin-bottom: 12px;
+        display: block;
+    }
+    .dark-textarea {
+        width: 100%;
+        height: 130px;
+        background-color: #0b0f19;
+        border: 1px solid #334155;
+        border-radius: 16px;
+        color: #f8fafc;
+        padding: 16px;
+        font-size: 15px;
+        resize: none;
+        box-sizing: border-box;
+        margin-bottom: 25px;
+    }
+    .dark-textarea:focus {
+        outline: none;
+        border-color: #0ea5e9;
+    }
+    .btn-submit-post {
+        background-color: #0ea5e9;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 15px;
+    }
+
+    /* 右側即時訊息流卡片 */
+    .stream-card {
+        background-color: rgba(30, 41, 59, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.02);
+        border-radius: 18px;
+        padding: 22px;
+        margin-bottom: 20px;
+    }
+    .author-block {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .author-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background-color: #1e293b;
+        border: 1px solid #334155;
+    }
+    .author-details {
+        display: flex;
+        flex-direction: column;
+    }
+    .author-name-text {
+        font-weight: 700;
+        font-size: 16px;
+        color: #f1f5f9;
+    }
+    .timestamp-text {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 3px;
+    }
+    .message-body-text {
+        font-size: 18px;
+        color: #e2e8f0;
+        margin-top: 16px;
+        margin-bottom: 18px;
+        line-height: 1.5;
+    }
+
+    /* 🌟 心情功能列區塊 🌟 */
+    .interaction-tray {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .btn-trigger-mood {
+        background-color: #1e293b;
+        color: #94a3b8;
+        border: 1px solid #334155;
+        padding: 8px 16px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .btn-trigger-mood:hover {
+        background-color: #334155;
+        color: white;
+    }
+
+    /* 懸浮心情小面板彈出樣式 */
+    .floating-emoji-dock {
+        display: none; /* 由 JS 切換為 flex */
+        position: absolute;
+        bottom: 46px;
+        left: 0;
+        background-color: #0b0f19;
+        border: 1px solid #334155;
+        border-radius: 30px;
+        padding: 8px 16px;
+        gap: 14px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        z-index: 999;
+        animation: dockPop 0.15s ease-out;
+    }
+    @keyframes dockPop {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .emoji-bubble {
+        font-size: 22px;
+        cursor: pointer;
+        transition: transform 0.1s;
+    }
+    .emoji-bubble:hover {
+        transform: scale(1.35);
+    }
+
+    /* 心情點擊加總展示徽章 */
+    .count-badge {
+        background-color: rgba(14, 165, 233, 0.15);
+        border: 1px solid rgba(14, 165, 233, 0.3);
+        color: #38bdf8;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+    .count-badge:hover {
+        background-color: rgba(14, 165, 233, 0.25);
+    }
+</style>
+
+<div class="navbar-top">
+    <div>
+        <div class="main-logo">PWA Chatter 2.0</div>
+        <div class="logo-sub">Premium Realtime Chat Experience</div>
+    </div>
+    <div class="profile-area">
+        <img class="avatar-icon" src="{{ user_avatar }}" alt="avatar">
+        <span class="user-tag">{{ username }}</span>
+        <a href="{{ url_for('board') }}" class="action-btn">首頁</a>
+        <a href="{{ url_for('logout') }}" class="action-btn">登出</a>
+    </div>
+</div>
+
+<div class="workspace-grid">
+    
+    <div class="glass-panel">
+        <div class="panel-heading">發佈新留言</div>
+        <div class="panel-subtitle">分享你的心情，讓大家看到你的獨特頭像！</div>
+        
+        <label class="form-label">留言內容</label>
+        <textarea id="mainInputField" class="dark-textarea" placeholder="今天想說些什麼？"></textarea>
+        
+        <div style="display:flex; gap:12px;">
+            <button class="btn-submit-post" onclick="submitNewPost()">發佈留言</button>
+            <a href="{{ url_for('settings') }}" class="btn-dark">帳號設定</a>
+        </div>
+    </div>
+    
+    <div>
+        <div class="panel-heading" style="font-size:22px;">即時動態</div>
+        <div class="panel-subtitle" style="margin-bottom:20px;">每 5 秒自動更新最新留言與心情</div>
+        
+        <div id="live-chat-timeline">
+            <p style="color: #64748b;">即時動態同步牆準備中...</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // 核心非同步定時刷新函式
+    function fetchAndRenderTimeline() {
+        fetch('/api/messages')
+            .then(res => res.json())
+            .then(data => {
+                const targetWall = document.getElementById('live-chat-timeline');
+                if (data.length === 0) {
+                    targetWall.innerHTML = '<p style="color:#64748b; text-align:center; padding:20px;">牆上目前空空如也。</p>';
+                    return;
+                }
+                
+                let combinedHTML = '';
+                data.forEach(item => {
+                    // 心情徽章動態渲染串接
+                    let reactionBadgesHTML = '';
+                    if (item.like > 0) reactionBadgesHTML += `<span class="count-badge" onclick="postReaction('${item.id}', 'like')">👍 ${item.like}</span> `;
+                    if (item.love > 0) reactionBadgesHTML += `<span class="count-badge" onclick="postReaction('${item.id}', 'love')">❤️ ${item.love}</span> `;
+                    if (item.haha > 0) reactionBadgesHTML += `<span class="count-badge" onclick="postReaction('${item.id}', 'haha')">😂 ${item.haha}</span> `;
+                    if (item.wow > 0)  reactionBadgesHTML += `<span class="count-badge" onclick="postReaction('${item.id}', 'wow')">😮 ${item.wow}</span> `;
+                    if (item.sad > 0)  reactionBadgesHTML += `<span class="count-badge" onclick="postReaction('${item.id}', 'sad')">😢 ${item.sad}</span> `;
+
+                    combinedHTML += `
+                        <div class="stream-card">
+                            <div class="author-block">
+                                <img class="author-avatar" src="${item.avatar}" alt="avatar">
+                                <div class="author-details">
+                                    <span class="author-name-text">${escapeHTML(item.username)}</span>
+                                    <span class="timestamp-text">${item.timestamp}</span>
+                                </div>
+                            </div>
+                            <div class="message-body-text">${escapeHTML(item.content)}</div>
+                            
+                            <div class="interaction-tray">
+                                <button class="btn-trigger-mood" onclick="openReactionMenu(event, '${item.id}')">添加心情</button>
+                                
+                                <div id="emoji-dock-${item.id}" class="floating-emoji-dock">
+                                    <span class="emoji-bubble" onclick="postReaction('${item.id}', 'like')">👍</span>
+                                    <span class="emoji-bubble" onclick="postReaction('${item.id}', 'love')">❤️</span>
+                                    <span class="emoji-bubble" onclick="postReaction('${item.id}', 'haha')">😂</span>
+                                    <span class="emoji-bubble" onclick="postReaction('${item.id}', 'wow')">😮</span>
+                                    <span class="emoji-bubble" onclick="postReaction('${item.id}', 'sad')">😢</span>
+                                </div>
+                                
+                                <div style="display:inline-flex; gap:6px; margin-left:4px;">
+                                    ${reactionBadgesHTML}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                targetWall.innerHTML = combinedHTML;
+            })
+            .catch(err => console.error("動態牆同步異常:", err));
+    }
+
+    // 控制顯示對應卡片的心情面板
+    function openReactionMenu(event, id) {
+        event.stopPropagation();
+        // 關閉其餘開啟的選單
+        document.querySelectorAll('.floating-emoji-dock').forEach(dock => {
+            if (dock.id !== `emoji-dock-${id}`) dock.style.display = 'none';
+        });
+        
+        const targetDock = document.getElementById(`emoji-dock-${id}`);
+        targetDock.style.display = (targetDock.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+    // 點擊網頁外部任意處，自動收起彈出的表情選單
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.floating-emoji-dock').forEach(dock => dock.style.display = 'none');
+    });
+
+    // 建立並送出新留言
+    function submitNewPost() {
+        const field = document.getElementById('mainInputField');
+        const textValue = field.value.trim();
+        if (!textValue) return alert("內容不可留空！");
+        
+        fetch('/api/messages', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content: textValue })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                field.value = '';
+                fetchAndRenderTimeline(); // 立即手動刷新
+            }
+        });
+    }
+
+    // 發送心情資料更新
+    function postReaction(msgId, emotionType) {
+        fetch(`/api/react/${msgId}/${emotionType}`, { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                fetchAndRenderTimeline(); // 即時重繪確保數據正確
+            }
+        });
+    }
+
+    function escapeHTML(str) {
+        return str.replace(/[&<>'"]/g, t => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[t] || t));
+    }
+
+    // 設定定時發送機制
+    fetchAndRenderTimeline();
+    setInterval(fetchAndRenderTimeline, 5000);
+</script>
+{% endblock %}

@@ -1,0 +1,21 @@
+{
+  "short_name": "Chatter2.0",
+  "name": "PWA Chatter 2.0 智慧即時心情留言牆",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2593/2593627.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2593/2593627.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/board",
+  "background_color": "#0b0f19",
+  "theme_color": "#0ea5e9",
+  "display": "standalone",
+  "orientation": "portrait"
+}
